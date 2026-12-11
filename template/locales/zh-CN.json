@@ -1,0 +1,5 @@
+{
+	"name": "__PLUGIN_NAME__",
+	"description": "__PLUGIN_DESCRIPTION__",
+	"mainView": { "title": "__PLUGIN_NAME__" }
+}

@@ -1,0 +1,50 @@
+{
+	"name": "__PLUGIN_ID__",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "__PLUGIN_DESCRIPTION__",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "node scripts/build.mjs",
+		"check": "tsc --noEmit && biome check . && node scripts/check-design.mjs && vitest run",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:update-manifest": "UPDATE_MANIFEST=1 vitest run src/manifest.test.ts && biome format --write ghost.json",
+		"lint": "biome check .",
+		"format": "biome check --write .",
+		"bump": "node scripts/bump.mjs"
+	},
+	"dependencies": {
+		"@fontsource-variable/inter": "5.3.1",
+		"@orpc/client": "1.17.3",
+		"@orpc/contract": "1.17.3",
+		"@orpc/server": "1.17.3",
+		"class-variance-authority": "0.7.1",
+		"clsx": "2.1.1",
+		"lucide-react": "1.89.0",
+		"motion": "15.0.2",
+		"radix-ui": "1.8.4",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"tailwind-merge": "3.7.3",
+		"zod": "4.6.7",
+		"zustand": "5.1.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"@tailwindcss/vite": "4.3.5",
+		"@types/node": "22.20.7",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"@vitejs/plugin-react": "6.3.1",
+		"tailwindcss": "4.3.5",
+		"tsdown": "0.23.10",
+		"typescript": "7.0.2",
+		"vite": "8.4.2",
+		"vitest": "5.1.2"
+	}
+}

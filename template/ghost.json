@@ -1,0 +1,56 @@
+{
+	"$schema": "https://raw.githubusercontent.com/makecindy/cindy/main/packages/plugin-protocol/author/v3.8.0/ghost.schema.json",
+	"schemaVersion": 3,
+	"id": "__PLUGIN_ID__",
+	"name": "__PLUGIN_NAME__",
+	"description": "__PLUGIN_DESCRIPTION__",
+	"whenToUse": "需要运行、查看或清理__PLUGIN_NAME__里的任务时找我",
+	"version": "0.1.0",
+	"minCindyVersion": "__MIN_CINDY_VERSION__",
+	"entry": "main.js",
+	"command": "__PLUGIN_COMMAND__",
+	"locales": {
+		"en": "locales/en.json",
+		"zh-CN": "locales/zh-CN.json"
+	},
+	"mainView": {
+		"title": "__PLUGIN_NAME__",
+		"icon": "puzzle",
+		"html": "webview/index.html"
+	},
+	"confirm": true,
+	"tools": [
+		{
+			"name": "run_job",
+			"description": "运行一个示例任务并等待结束。界面会实时显示进度，用户可以在界面里取消。",
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 80,
+						"description": "任务名称，显示在界面列表中"
+					},
+					"steps": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 20,
+						"description": "任务步数，每步约 0.4 秒；省略时为 5"
+					}
+				},
+				"required": ["title"],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "clear_jobs",
+			"description": "清除所有已结束的任务。会先弹出确认框，用户同意后才清除。",
+			"parameters": {
+				"type": "object",
+				"properties": {},
+				"additionalProperties": false
+			}
+		}
+	]
+}

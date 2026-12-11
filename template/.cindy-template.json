@@ -1,0 +1,25 @@
+{
+	"templateVersion": "__TEMPLATE_VERSION__",
+	"createdAt": "__CREATED_AT__",
+	"managed": [
+		"src/kit/**",
+		"src/dev/**",
+		"src/node/stdio.test.ts",
+		"src/webview/components/ui/**",
+		"src/webview/styles/cindy.css",
+		"src/webview/lib/motion.ts",
+		"src/webview/lib/cn.ts",
+		"src/webview/lib/host.ts",
+		"scripts/**",
+		"docs/**",
+		"vite.config.ts",
+		"tsdown.config.ts",
+		"vitest.config.ts",
+		"tsconfig.json",
+		"biome.json",
+		".gitignore",
+		"CLAUDE.md"
+	],
+	"managedBlocks": ["AGENTS.md"],
+	"managedPackageFields": ["scripts", "dependencies", "devDependencies", "engines"]
+}

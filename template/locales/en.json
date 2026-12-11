@@ -1,0 +1,18 @@
+{
+	"name": "__PLUGIN_NAME_EN__",
+	"description": "__PLUGIN_DESCRIPTION_EN__",
+	"whenToUse": "Use it to run, inspect or clean up jobs in __PLUGIN_NAME_EN__.",
+	"mainView": { "title": "__PLUGIN_NAME_EN__" },
+	"tools": {
+		"run_job": {
+			"description": "Run a sample job and wait for it to finish. The view shows live progress and the user can cancel it there.",
+			"parameters": {
+				"/properties/title": { "description": "Job name shown in the list" },
+				"/properties/steps": { "description": "Number of steps, about 0.4 s each; defaults to 5" }
+			}
+		},
+		"clear_jobs": {
+			"description": "Remove every finished job. Asks the user to confirm first."
+		}
+	}
+}

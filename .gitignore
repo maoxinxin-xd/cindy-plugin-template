@@ -1,0 +1,13 @@
+# 每个插件是独立仓库，本仓库只保留 apps/ 的说明
+apps/*
+!apps/README.md
+
+node_modules/
+dist/
+.dev-data/
+*.cindy
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example

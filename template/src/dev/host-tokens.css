@@ -1,0 +1,96 @@
+/*
+ * [kit · 由模板仓同步] 浏览器联调专用：复刻 Cindy 默认主题（CINDY Light / Dark）
+ * 注入给插件页面的白名单变量。Cindy 里由宿主注入真实主题（随换肤实时变化），本文件不进插件包。
+ * 变量清单来源：Cindy 源码 apps/desktop/src/renderer/cindy-brain/ghostPanelTheme.ts。
+ */
+:root {
+	color-scheme: light;
+	--panel-bg: #f2f2ed;
+	--surface: #f2f2ed;
+	--surface-elevated: #ffffff;
+	--surface-chip: #e5e5e5;
+	--border-default: #d7d7d4;
+	--text-primary: #262626;
+	--text-secondary: #737373;
+	--text-tertiary: #a3a3a3;
+	--text-placeholder: #c4c4c4;
+	--accent-soft: #262626;
+	--accent-cta-bg: #262626;
+	--accent-pure-cta-fg: #ffffff;
+	--error-bg: #fef2f2;
+	--error-border: rgba(220, 38, 38, 0.4);
+	--error-fg: #dc2626;
+	--status-success: #177c3c;
+	--focus-ring: #417cdd;
+	--msg-scrollbar: #d7d7d4;
+	--msg-scrollbar-hover: #b0b0ae;
+	--motion-fast: 150ms;
+	--motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--motion-spinner-cycle: 1000ms;
+	--slider-track: #d7d7d4;
+	--slider-fill: #262626;
+	--slider-thumb: #ffffff;
+	--msg-tool-card-bg: #ffffff;
+	--msg-tool-card-border: #d7d7d4;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-dev-theme="light"]) {
+		color-scheme: dark;
+		--panel-bg: #181818;
+		--surface: #181818;
+		--surface-elevated: #2c2c2a;
+		--surface-chip: #3c3c3a;
+		--border-default: #3c3c3a;
+		--text-primary: #d4d4d4;
+		--text-secondary: #a3a3a3;
+		--text-tertiary: #737373;
+		--text-placeholder: #525252;
+		--accent-soft: #ffffff;
+		--accent-cta-bg: #ffffff;
+		--accent-pure-cta-fg: #000000;
+		--error-bg: #3a2222;
+		--error-border: #7f1d1d;
+		--error-fg: #f87171;
+		--status-success: #2aae5b;
+		--msg-scrollbar: #3c3c3a;
+		--msg-scrollbar-hover: #555553;
+		--slider-track: #3c3c3a;
+		--slider-fill: #d4d4d4;
+		--slider-thumb: #d4d4d4;
+		--msg-tool-card-bg: #2c2c2a;
+		--msg-tool-card-border: #3c3c3a;
+	}
+}
+
+:root[data-dev-theme="dark"] {
+	color-scheme: dark;
+	--panel-bg: #181818;
+	--surface: #181818;
+	--surface-elevated: #2c2c2a;
+	--surface-chip: #3c3c3a;
+	--border-default: #3c3c3a;
+	--text-primary: #d4d4d4;
+	--text-secondary: #a3a3a3;
+	--text-tertiary: #737373;
+	--text-placeholder: #525252;
+	--accent-soft: #ffffff;
+	--accent-cta-bg: #ffffff;
+	--accent-pure-cta-fg: #000000;
+	--error-bg: #3a2222;
+	--error-border: #7f1d1d;
+	--error-fg: #f87171;
+	--status-success: #2aae5b;
+	--msg-scrollbar: #3c3c3a;
+	--msg-scrollbar-hover: #555553;
+	--slider-track: #3c3c3a;
+	--slider-fill: #d4d4d4;
+	--slider-thumb: #d4d4d4;
+	--msg-tool-card-bg: #2c2c2a;
+	--msg-tool-card-border: #3c3c3a;
+}
+
+/* 宿主会给 body 铺底色（mainView 开壁纸时透明）；联调时补上同样的基线 */
+body {
+	background-color: var(--panel-bg);
+}

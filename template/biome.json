@@ -1,0 +1,69 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": {
+		"includes": ["src/**", "scripts/**", "*.ts", "*.json", "locales/**", "!dist", "!.dev-data"]
+	},
+	"formatter": { "indentStyle": "tab", "lineWidth": 120 },
+	"css": { "parser": { "tailwindDirectives": true } },
+	"linter": {
+		"rules": {
+			"preset": "recommended",
+			"suspicious": { "noConsole": { "level": "off" } }
+		}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"src/webview/**",
+				"src/contract/**",
+				"src/kit/protocol.ts",
+				"src/kit/relay.ts",
+				"src/kit/projection.ts",
+				"src/kit/webview-link.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{ "group": ["node:*"], "message": "界面与契约层不能使用 Node API。" },
+									{
+										"group": ["**/host/**", "**/node/**"],
+										"message": "界面只能通过 src/contract 的契约与后台通信，不能引用后台实现。"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/host/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["node:*"],
+										"message": "main.js 跑在浏览器沙箱，没有 Node API；本机能力放 src/node 并经 nodeContract 调用。"
+									},
+									{
+										"group": ["**/webview/**", "**/node/**", "react", "react-dom"],
+										"message": "后台不能引用界面或 Node worker 的实现。"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

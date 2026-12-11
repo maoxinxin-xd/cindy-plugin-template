@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "./cindy.css";
+
+/* 插件自有样式写在这里。颜色只用 cindy.css 里的语义 token（bg-card / text-fg-2 / border-line …）。 */

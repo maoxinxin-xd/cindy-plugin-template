@@ -1,0 +1,178 @@
+/*
+ * [kit · 由模板仓同步，勿在插件里改] Cindy 插件设计 token。
+ *
+ * 1. 清空 Tailwind 默认色板 / 阴影 / 圆角 / 字号：组件里只能用下面这些语义名，
+ *    写 bg-red-500、shadow-lg、rounded-2xl 会直接不生效（从机制上杜绝硬编码）。
+ * 2. 每个语义色都桥接到宿主注入的变量，并带 Cindy 默认值作回退；明暗与换肤零代码跟随。
+ * 3. 动效时长与缓动只用 Cindy Motion token（--motion-*）。
+ * 规范全文：docs/design.md
+ */
+
+@theme {
+	--color-*: initial;
+	--shadow-*: initial;
+	--radius-*: initial;
+	--text-*: initial;
+	--font-*: initial;
+	--ease-*: initial;
+	--animate-*: initial;
+	--blur-*: initial;
+	--drop-shadow-*: initial;
+	--inset-shadow-*: initial;
+}
+
+@theme inline {
+	/* 层：页面底 / 卡片 / 胶囊底 / 细线 */
+	--color-page: var(--panel-bg, var(--surface, #f2f2ed));
+	--color-card: var(--surface-elevated, #ffffff);
+	--color-chip: var(--surface-chip, #e5e5e5);
+	--color-line: var(--border-default, #d7d7d4);
+
+	/* 文字三档 + 占位 */
+	--color-fg: var(--text-primary, #262626);
+	--color-fg-2: var(--text-secondary, #737373);
+	--color-fg-3: var(--text-tertiary, #a3a3a3);
+	--color-placeholder: var(--text-placeholder, #c4c4c4);
+
+	/* 唯一的强调：反相 CTA（Light 黑底白字 / Dark 白底黑字），随主题色变化 */
+	--color-cta: var(--accent-cta-bg, #262626);
+	--color-cta-fg: var(--accent-pure-cta-fg, #ffffff);
+	--color-accent: var(--accent-soft, #262626);
+
+	/* 语义色：只表达状态，不做装饰 */
+	--color-danger: var(--error-fg, #dc2626);
+	--color-danger-bg: var(--error-bg, #fef2f2);
+	--color-danger-line: var(--error-border, rgba(220, 38, 38, 0.4));
+	--color-success: var(--status-success, #177c3c);
+	--color-focus: var(--focus-ring, #417cdd);
+
+	/* 交互叠色：由正文色派生，深浅主题自动成立 */
+	--color-hover: color-mix(in srgb, var(--text-primary, #262626) 6%, transparent);
+	--color-pressed: color-mix(in srgb, var(--text-primary, #262626) 10%, transparent);
+	--color-scrim: color-mix(in srgb, #000000 45%, transparent);
+	--color-transparent: transparent;
+	--color-current: currentColor;
+
+	/* 字体：与宿主同栈（Inter 随包，CJK 回退系统字体） */
+	--font-sans:
+		"Inter Variable", Inter, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+	/* 字号白名单 */
+	--text-11: 11px;
+	--text-11--line-height: 16px;
+	--text-12: 12px;
+	--text-12--line-height: 18px;
+	--text-13: 13px;
+	--text-13--line-height: 20px;
+	--text-14: 14px;
+	--text-14--line-height: 20px;
+	--text-16: 16px;
+	--text-16--line-height: 24px;
+	--text-20: 20px;
+	--text-20--line-height: 28px;
+
+	/* 圆角三档 + 键帽：胶囊（控件）/ 12（容器）/ 8（内层控件、多行输入、行高亮）/ 4（键帽） */
+	--radius-pill: 9999px;
+	--radius-box: 12px;
+	--radius-inner: 8px;
+	--radius-key: 4px;
+
+	/* 阴影只给浮层（菜单、提示、对话框、Toast），页内元素一律无阴影 */
+	--shadow-float: 0 4px 16px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06);
+
+	/* 缓动 */
+	--ease-out: var(--motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	--ease-in: cubic-bezier(0.4, 0, 1, 1);
+	--ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+
+	--animate-spin: spin var(--motion-spinner-cycle, 1000ms) linear infinite;
+}
+
+/* Motion token：宿主只注入 --motion-fast / --motion-ease-out / --motion-spinner-cycle，其余按 Cindy 设计系统补齐 */
+:root {
+	--motion-instant: 80ms;
+	--motion-base: 200ms;
+	--motion-enter: 250ms;
+	--motion-exit: 150ms;
+	--z-dialog: 50;
+	--z-toast: 60;
+	--z-tooltip: 70;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@layer base {
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+		border-color: var(--color-line);
+	}
+	html,
+	body,
+	#root {
+		height: 100%;
+	}
+	body {
+		margin: 0;
+		color: var(--color-fg);
+		font-family: var(--font-sans);
+		font-size: 13px;
+		line-height: 20px;
+		-webkit-font-smoothing: antialiased;
+		/* 底色由宿主注入（mainView 开壁纸时透明）；这里不铺整页底色 */
+	}
+	button,
+	input,
+	textarea,
+	select {
+		font: inherit;
+		color: inherit;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 1px;
+	}
+	::placeholder {
+		color: var(--color-placeholder);
+		opacity: 1;
+	}
+	/* Cindy 统一滚动条：12px 槽 + 6px 圆角拇指（3px 透明边） */
+	::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+	}
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	::-webkit-scrollbar-thumb {
+		border: 3px solid transparent;
+		border-radius: 6px;
+		background: var(--msg-scrollbar, #d7d7d4) padding-box;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background-color: var(--msg-scrollbar-hover, #b0b0ae);
+	}
+	.tabular {
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+/* 系统"减少动态效果"时全部瞬时完成；必须压过组件内联动画，所以用 !important。 */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		/* biome-ignore lint/complexity/noImportantStyles: 无障碍覆盖 */
+		animation-duration: 0ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: 无障碍覆盖 */
+		animation-iteration-count: 1 !important;
+		/* biome-ignore lint/complexity/noImportantStyles: 无障碍覆盖 */
+		transition-duration: 0ms !important;
+	}
+}
