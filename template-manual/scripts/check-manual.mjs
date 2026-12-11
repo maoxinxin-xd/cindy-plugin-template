@@ -15,6 +15,21 @@ if (ghost.entry && !existsSync(resolve(root, ghost.entry))) problems.push(`entry
 for (const path of Object.values(ghost.locales ?? {})) if (!existsSync(resolve(root, path))) problems.push(`locales 文件 ${path} 不存在`);
 if (ghost.locales && !ghost.locales.en) problems.push("声明了 locales 就必须有 en");
 if (!ghost.whenToUse) problems.push("缺少 whenToUse：没有工具的插件只能靠它被召回，要写清楚触发场景");
+// 宿主对 description / whenToUse 的上限是 300 字符（本地化文件里的同名字段也一样），超了会整包拒装
+const SUMMARY_MAX = 300;
+const summaries = [["ghost.json", ghost]];
+for (const [locale, path] of Object.entries(ghost.locales ?? {})) {
+	if (!existsSync(resolve(root, path))) continue;
+	try {
+		summaries.push([path, JSON.parse(readFileSync(resolve(root, path), "utf8"))]);
+	} catch {
+		problems.push(`${path}（${locale}）不是合法 JSON`);
+	}
+}
+for (const [file, data] of summaries)
+	for (const field of ["description", "whenToUse"])
+		if (typeof data[field] === "string" && data[field].length > SUMMARY_MAX)
+			problems.push(`${file} 的 ${field} 有 ${data[field].length} 字符，超过上限 ${SUMMARY_MAX}`);
 if (ghost.entry && existsSync(resolve(root, ghost.entry))) {
 	const main = readFileSync(resolve(root, ghost.entry), "utf8");
 	if (/^\s*(const|let|var)\s+cindy\b/m.test(main))
