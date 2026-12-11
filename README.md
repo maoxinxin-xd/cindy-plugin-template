@@ -1,83 +1,90 @@
-# Cindy 插件模板
+# Cindy Plugin Template
 
-一条命令生成一个**独立的** Cindy 插件仓库，架构、UI 规范、测试、构建、红线都已就位，不用每次重新讲一遍。
+[English](README.md) | [简体中文](README.zh-CN.md)
+
+One command generates a **standalone** Cindy plugin repository with the architecture, UI rules, tests, build and guardrails already in place, so you don't have to explain them to an AI (or a teammate) every time.
 
 ```bash
-cp .env.example .env        # 按本机修改（Cindy 源码路径、宿主版本、GitHub 账号）
-pnpm check                  # 环境体检
-pnpm new my-plugin --name 我的插件            # 生成 apps/my-plugin（独立 git 仓库，已装好依赖）
-pnpm new my-tool --name 本机工具 --node       # 带随包 Node worker（本机能力）
+cp .env.example .env                           # adjust to your machine (Cindy source path, host version, GitHub owner)
+pnpm check                                     # environment check
+pnpm new my-plugin --name "My Plugin"          # generates apps/my-plugin (its own git repo, dependencies installed)
+pnpm new my-tool --name "Local Tool" --node    # with a bundled Node worker (local-machine capabilities)
 ```
 
-然后：
+Then:
 
 ```bash
 cd apps/my-plugin
-pnpm dev      # 浏览器联调：界面 + 模拟宿主 + 同一份后台源码
-pnpm check    # tsc + biome（导入防火墙）+ 设计规范检查 + 全链路测试
-pnpm build    # 产出 dist/package/，在 Cindy 里让 Agent 用 ghost_forge_install 安装
+pnpm dev      # browser preview: UI + simulated host + the same backend source
+pnpm check    # tsc + biome (import firewall) + design checks + end-to-end tests
+pnpm build    # produces dist/package/; ask the Agent in Cindy to install it with ghost_forge_install
 ```
 
-## 让 AI 来开发（推荐）
+Requires Node >= 22 and pnpm.
 
-仓库自带一个 Agent Skill：[`.agents/skills/cindy-plugin-dev`](.agents/skills/cindy-plugin-dev/SKILL.md)（Claude Code 经 `.claude/skills/` 软链接读取）。在本仓库里打开 Cindy、Claude Code 或 Codex，直接说"帮我做一个 xxx 插件"即可：Agent 会先配置 Cindy 源码与宿主版本，再按本模板架构新建、实现、过闸门、打包。
+## Build with an AI (recommended)
 
-Skill 自带的脚本也可以手动用：
+The repo ships an Agent Skill, [`.agents/skills/cindy-plugin-dev`](.agents/skills/cindy-plugin-dev/SKILL.md) (Claude Code reads it through the `.claude/skills/` symlink). Open Cindy, Claude Code or Codex in this repo and say "build me a plugin that does X". The Agent configures the Cindy source and host version first, then creates, implements, gates and packages the plugin following this template's architecture.
+
+The scripts the Skill uses can also be run by hand:
 
 ```bash
 S=.agents/skills/cindy-plugin-dev/scripts
-$S/cindy-setup.sh --clone            # 没有 Cindy 源码时克隆（或 --source <已有克隆>）
-$S/cindy-setup.sh --detect-host      # 读取本机 Cindy 版本（macOS）
-$S/cindy-manual.sh toc node-worker   # 按宿主版本读官方插件手册
-$S/cindy-src.sh grep 'cindy.confirm' # 按宿主版本搜宿主源码
-$S/plugin-gate.sh apps/my-plugin     # 交付前闸门：宿主兼容 → check → build → 冒烟
+$S/cindy-setup.sh --clone            # clone the Cindy source (or --source <existing clone>)
+$S/cindy-setup.sh --detect-host      # read the local Cindy version (macOS)
+$S/cindy-manual.sh toc node-worker   # read the official plugin manual for your host version
+$S/cindy-src.sh grep 'cindy.confirm' # search the host source at your host version
+$S/plugin-gate.sh apps/my-plugin     # pre-delivery gate: host compat -> check -> build -> smoke
 ```
 
-## 仓库结构
+## Layout
 
 ```
-cindy插件模板/
-├── template/            插件模板本体（占位符 __PLUGIN_ID__ 等由 pnpm new 替换）
-│   ├── src/contract     三端共享契约（Zod + oRPC）
-│   ├── src/host         后台 main.js（权威状态、Agent 工具）
-│   ├── src/node         可选：随包 Node worker
-│   ├── src/webview      界面（React 19 + Tailwind v4 + shadcn/ui 写法）
-│   ├── src/kit          [托管] 通道 / 中继 / 投影 / 状态仓 / 工具分发
-│   ├── src/dev          [托管] 浏览器联调的模拟宿主
-│   ├── scripts/         [托管] build / check-bundle / check-design / bump
-│   └── docs/            [托管] architecture.md、design.md（UI 规范）
-├── apps/                生成的插件（每个都是独立仓库，本仓库不跟踪）
-├── scripts/             new / sync / apps / check / cindy:source / verify
-├── docs/                工作流、Cindy 源码对照、三个插件的经验
-├── .agents/skills/      cindy-plugin-dev：架构说明、宿主能力索引、开发配方、交付与排障、shell 脚本
-└── .env.example         Cindy 源码路径、宿主版本、插件源码路径清单、GitHub 账号
+cindy-plugin-template/
+├── template/            the template itself (placeholders such as __PLUGIN_ID__ are filled in by pnpm new)
+│   ├── src/contract     contracts shared by all three sides (Zod + oRPC)
+│   ├── src/host         backend main.js (authoritative state, Agent tools)
+│   ├── src/node         optional bundled Node worker
+│   ├── src/webview      UI (React 19 + Tailwind v4 + shadcn/ui style)
+│   ├── src/kit          [managed] channel / relay / projection / store / tool dispatch
+│   ├── src/dev          [managed] simulated host for browser preview
+│   ├── scripts/         [managed] build / check-bundle / check-design / bump
+│   └── docs/            [managed] architecture.md, design.md (UI rules)
+├── apps/                generated plugins (each is its own repo; not tracked here)
+├── scripts/             new / sync / list / doctor / cindy-source / verify
+├── docs/                workflow, Cindy source cross-reference, lessons learned
+├── .agents/skills/      cindy-plugin-dev: architecture, host capability index, recipes, delivery, troubleshooting, shell scripts
+└── .env.example         Cindy source path, host version, GitHub owner
 ```
 
-## 命令
+"Managed" files are owned by the template: `pnpm sync` rewrites them in existing plugins, so don't edit them inside a plugin.
 
-| 命令 | 作用 |
+## Commands
+
+| Command | What it does |
 |---|---|
-| `pnpm new <id> [--name 中文名] [--name-en ...] [--desc ...] [--command ...] [--node] [--gh] [--no-install] [--no-git]` | 生成插件到 `apps/<id>` |
-| `pnpm apps` | 列出插件、版本、模板版本 |
-| `pnpm sync [id...] [--write]` | 把模板的托管部分（kit、dev、scripts、docs、UI 组件、配置、AGENTS.md 托管段、依赖版本）同步进已有插件；默认只预览 |
-| `pnpm check` | 环境体检：Node / pnpm / git、`.env`、Cindy 源码与插件源码路径、各插件模板版本 |
-| `pnpm cindy:source [status\|fetch\|paths\|show <path>] [--ref <tag>]` | 查看 / 更新 Cindy 源码；按宿主版本 tag 读取文件（只用 `git show`，不切分支） |
-| `pnpm verify` | 改模板后自检：临时生成普通版与 Node 版插件，跑 install → check → build → 冒烟 |
+| `pnpm new <id> [--name ...] [--name-en ...] [--desc ...] [--command ...] [--node] [--gh] [--no-install] [--no-git]` | Generate a plugin into `apps/<id>` |
+| `pnpm apps` | List plugins with their versions and template versions |
+| `pnpm sync [id...] [--write]` | Sync the template's managed parts into existing plugins; preview by default |
+| `pnpm check` | Environment check: Node / pnpm / git, `.env`, Cindy source and plugin source paths, template version of each plugin |
+| `pnpm cindy:source [status\|fetch\|paths\|show <path>] [--ref <tag>]` | Inspect / update the Cindy source; reads files at the host version's tag using `git show` only, never switching branches |
+| `pnpm verify` | Self-test after changing the template: generates a plain and a Node plugin in a temp dir, then runs install, check, build and smoke |
 
-## 文档
+## Docs
 
-- [.agents/skills/cindy-plugin-dev/SKILL.md](.agents/skills/cindy-plugin-dev/SKILL.md)：AI 开发入口；`references/` 下有架构、宿主能力索引、开发配方、交付、排障
+- [`.agents/skills/cindy-plugin-dev/SKILL.md`](.agents/skills/cindy-plugin-dev/SKILL.md): the AI entry point; `references/` covers architecture, host capability index, recipes, delivery and troubleshooting
+- [`template/docs/architecture.md`](template/docs/architecture.md): architecture, data flow, dual-mode transport, directory conventions
+- [`template/docs/design.md`](template/docs/design.md): UI design rules
+- [`template/AGENTS.md`](template/AGENTS.md): plugin development guardrails
+- [`docs/workflow.md`](docs/workflow.md): the full flow from creation to publishing, and how to upgrade plugins to a newer template
+- [`docs/cindy-host-reference.md`](docs/cindy-host-reference.md): host interfaces the template depends on and where they live in the Cindy source
+- [`docs/lessons.md`](docs/lessons.md): lessons learned from earlier plugins
 
-- [template/docs/architecture.md](template/docs/architecture.md)：架构、数据流、双模传输、目录约定
-- [template/docs/design.md](template/docs/design.md)：**UI 设计规范**（Cindy 灰阶、少文字、结构不变、统一提示、动效）
-- [template/AGENTS.md](template/AGENTS.md)：插件开发红线（资源释放、单文件打包、零外链、导入防火墙与凭证）
-- [docs/workflow.md](docs/workflow.md)：从新建到发布的完整流程、模板升级流程
-- [docs/cindy-host-reference.md](docs/cindy-host-reference.md)：模板依赖的宿主接口与源码位置、核对方法
-- [docs/lessons.md](docs/lessons.md)：从 vibefft-cindy / ai-account-manager / sky-canvas 提炼的经验
+Most of the longer docs are currently written in Chinese.
 
-## 维护模板
+## Maintaining the template
 
-1. 改 `template/`。
-2. `pnpm verify` 通过。
-3. 升 `package.json` 的 `version`（插件的 `.cindy-template.json` 会记录它）。
-4. 提交；各插件里 `pnpm sync <id> --write` 拿到更新。
+1. Change `template/`.
+2. Make `pnpm verify` pass.
+3. Bump `version` in `package.json` (each plugin's `.cindy-template.json` records it).
+4. Commit; run `pnpm sync <id> --write` inside each plugin to pick up the update.
