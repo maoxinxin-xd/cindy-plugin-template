@@ -6,12 +6,18 @@
  * - 每个工具必须交卷：成功 ok:true，失败给出业务 errorCode 与"用户能照着做"的 message。
  *   INTERNAL / TIMEOUT / GHOST_* 等是宿主保留码，插件不能使用。
  * - 运行期间自动每 45s 发一次 tool-progress 心跳，避免 330s 超时窗口误杀长任务。
+ * - 宿主注入的 attachments / session_context 在校验前剥离，经 ToolContext 交给工具。
  */
 import { z } from "zod";
-import type { CindyBrain, HostMessages } from "./cindy";
+import type { CindyBrain, HostMessages, SessionContext } from "./cindy";
 
 export interface ToolContext {
+	/** 本次调用的 callId：在途 cindy.fetch / cindy.fs / cindy-request 原样带上，交卷后作废，不要存。 */
 	callId: string;
+	/** 宿主注入的对话附件引用（不参与入参校验）。 */
+	attachments?: string[];
+	/** 声明 sessionContext 后宿主注入的任务元信息（不参与入参校验）。 */
+	sessionContext?: SessionContext;
 	signal: AbortSignal;
 	progress(update?: { progress?: number; total?: number; message?: string }): void;
 }
@@ -62,7 +68,7 @@ export function serveTools(
 			finish(callId, { ok: false, errorCode: "UNKNOWN_TOOL", message: `插件没有名为 ${name} 的工具` });
 			return;
 		}
-		const { attachments: _attachments, ...rest } = args ?? {};
+		const { attachments, session_context: sessionContext, ...rest } = args ?? {};
 		const parsed = tool.input.safeParse(rest);
 		if (!parsed.success) {
 			finish(callId, {
@@ -78,7 +84,10 @@ export function serveTools(
 			void cindy.send({ type: "tool-progress", callId, ...update });
 		const heartbeat = setInterval(() => progress(), options.heartbeatMs ?? 45_000);
 		try {
-			finish(callId, await tool.run(parsed.data, { callId, signal: controller.signal, progress }));
+			finish(
+				callId,
+				await tool.run(parsed.data, { callId, attachments, sessionContext, signal: controller.signal, progress }),
+			);
 		} catch (error) {
 			finish(callId, {
 				ok: false,

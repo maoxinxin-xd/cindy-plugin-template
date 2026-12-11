@@ -143,6 +143,17 @@ describe("Agent 工具", () => {
 		expect(await results("c3")).toMatchObject({ ok: false, errorCode: "UNKNOWN_TOOL" });
 	});
 
+	it("宿主注入的 attachments / session_context 不参与严格入参校验", async () => {
+		const { emit, results } = await setup();
+		emit({
+			type: "tool-call",
+			tool: "run_job",
+			callId: "c5",
+			args: { title: "带上下文", steps: 1, attachments: [], session_context: { session_id: "s1" } },
+		});
+		expect(await results("c5")).toMatchObject({ ok: true });
+	});
+
 	it("clear_jobs：用户拒绝确认时不做改动", async () => {
 		const { emit, results, rpc, state } = await setup({ confirmed: false });
 		const { id } = await rpc.jobs.start({ title: "a", steps: 1 });

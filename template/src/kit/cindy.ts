@@ -11,12 +11,23 @@ export type HostMessage =
 			type: "tool-call";
 			tool: string;
 			callId: string;
-			args: Record<string, unknown> & { attachments?: string[] };
+			args: Record<string, unknown> & { attachments?: string[]; session_context?: SessionContext };
 	  }
 	| { type: "event"; name: "node-notification"; method: string; params?: unknown; entry?: string }
 	| { type: "event"; name: "node-status"; state: "starting" | "running" | "stopped" | "crashed"; entry?: string }
 	| { type: "event"; name: string; [key: string]: unknown }
 	| { type: "host-context-changed"; ok: true; context: AppContext };
+
+/** 声明 "sessionContext": true 后宿主注入的任务元信息（§4.13）；只是位置信息，不授予文件权限。 */
+export interface SessionContext {
+	session_id?: string;
+	workdir?: string;
+	/** false 时 workdir 是远端路径，绝不能当本机路径读写。 */
+	workdir_is_local?: boolean;
+	/** true 时只允许只读操作。 */
+	workdir_is_read_only?: boolean;
+	[key: string]: unknown;
+}
 
 export interface AppContext {
 	region: "cn" | "global";

@@ -47,7 +47,7 @@ flowchart LR
 
 | | 在 Cindy 里 | `pnpm dev`（浏览器） |
 |---|---|---|
-| 界面 | `cindy-ghost://` 加载 `webview/index.html` | Vite `http://127.0.0.1:5173/webview/` |
+| 界面 | `cindy-ghost://` 加载 ghost.json 声明的 `webview/*.html`（主视图、设置页、面板…） | Vite `http://127.0.0.1:5173/webview/<页面>.html` |
 | 后台 | 宿主拉起 `main.js` | 页面自动挂一个隐藏 iframe（`src/dev/brain.html`），加载**同一份** `src/host`，全局 `cindy` 换成 `mock-cindy` |
 | 通道 | 同源 BroadcastChannel | 同源 BroadcastChannel（同一套代码） |
 | `/wake` `/kv` `/app-context` | 宿主提供 | Vite 中间件模拟（`.dev-data/kv.json`） |
@@ -89,7 +89,7 @@ scripts/          [模板同步] build / check-bundle / check-design / bump
 
 ```
 dist/package/
-  ghost.json  main.js  locales/  webview/index.html  webview/assets/*  [node/worker.cjs]  [assets/]
+  ghost.json  main.js  locales/  webview/*.html  webview/assets/*  [node/worker.cjs]  [assets/]
 ```
 
 在 Cindy 对话里让 Agent：

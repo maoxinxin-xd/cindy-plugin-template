@@ -18,6 +18,21 @@ pnpm check    # tsc + biome（导入防火墙）+ 设计规范检查 + 全链路
 pnpm build    # 产出 dist/package/，在 Cindy 里让 Agent 用 ghost_forge_install 安装
 ```
 
+## 让 AI 来开发（推荐）
+
+仓库自带一个 Agent Skill：[`.agents/skills/cindy-plugin-dev`](.agents/skills/cindy-plugin-dev/SKILL.md)（Claude Code 经 `.claude/skills/` 软链接读取）。在本仓库里打开 Cindy、Claude Code 或 Codex，直接说"帮我做一个 xxx 插件"即可：Agent 会先配置 Cindy 源码与宿主版本，再按本模板架构新建、实现、过闸门、打包。
+
+Skill 自带的脚本也可以手动用：
+
+```bash
+S=.agents/skills/cindy-plugin-dev/scripts
+$S/cindy-setup.sh --clone            # 没有 Cindy 源码时克隆（或 --source <已有克隆>）
+$S/cindy-setup.sh --detect-host      # 读取本机 Cindy 版本（macOS）
+$S/cindy-manual.sh toc node-worker   # 按宿主版本读官方插件手册
+$S/cindy-src.sh grep 'cindy.confirm' # 按宿主版本搜宿主源码
+$S/plugin-gate.sh apps/my-plugin     # 交付前闸门：宿主兼容 → check → build → 冒烟
+```
+
 ## 仓库结构
 
 ```
@@ -34,6 +49,7 @@ cindy插件模板/
 ├── apps/                生成的插件（每个都是独立仓库，本仓库不跟踪）
 ├── scripts/             new / sync / apps / check / cindy:source / verify
 ├── docs/                工作流、Cindy 源码对照、三个插件的经验
+├── .agents/skills/      cindy-plugin-dev：架构说明、宿主能力索引、开发配方、交付与排障、shell 脚本
 └── .env.example         Cindy 源码路径、宿主版本、插件源码路径清单、GitHub 账号
 ```
 
@@ -49,6 +65,8 @@ cindy插件模板/
 | `pnpm verify` | 改模板后自检：临时生成普通版与 Node 版插件，跑 install → check → build → 冒烟 |
 
 ## 文档
+
+- [.agents/skills/cindy-plugin-dev/SKILL.md](.agents/skills/cindy-plugin-dev/SKILL.md)：AI 开发入口；`references/` 下有架构、宿主能力索引、开发配方、交付、排障
 
 - [template/docs/architecture.md](template/docs/architecture.md)：架构、数据流、双模传输、目录约定
 - [template/docs/design.md](template/docs/design.md)：**UI 设计规范**（Cindy 灰阶、少文字、结构不变、统一提示、动效）

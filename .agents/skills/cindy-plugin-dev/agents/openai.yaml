@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cindy 插件开发"
+  short_description: "基于本仓库的标准架构，新建、开发、验证并交付 Cindy 插件"

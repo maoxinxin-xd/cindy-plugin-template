@@ -2,6 +2,10 @@
 
 这是**生成插件的模板仓**，不是插件本身。
 
+## 开发插件用 Skill
+
+新建、开发、验证、交付插件时，先加载 `.agents/skills/cindy-plugin-dev/SKILL.md`（架构、宿主能力索引、配方、脚本都在里面）。下面是最小摘要。
+
 ## 用户说"新建一个插件"时
 
 1. 和用户确认 id（1–32 位小写字母/数字/连字符）、中英文名、一句话描述、是否需要本机能力（`--node`）、是否要建 GitHub 仓库（`--gh`，对外操作，需用户明确同意）。
@@ -9,6 +13,8 @@
 3. 之后的开发都在 `apps/<id>/` 里进行，遵守那里的 `AGENTS.md`。**不要**把插件代码写进 `template/`。
 
 ## 修改模板时
+
+- 改了托管文件或架构约定，同步更新 `.agents/skills/cindy-plugin-dev/references/` 里对应的说明（尤其 architecture.md、recipes.md）。
 
 - `template/` 里的文件会被复制进每个新插件；托管部分（见 `template/.cindy-template.json`）还会通过 `pnpm sync` 覆盖已有插件。改动要通用，不要写任何具体插件的业务。
 - 改完运行 `pnpm verify`（临时生成两个变体，跑 install → check → build → 冒烟），通过后再升 `package.json` 的 `version`。
