@@ -85,6 +85,9 @@ for (const id of ids) {
 	}
 	for (const change of changes) change.apply();
 	writeText(metaPath, `${JSON.stringify(nextMeta, null, "\t")}\n`);
+	// JSON.stringify 的排版与 Biome 不同：用插件自己的 Biome 统一格式，避免同步后 pnpm check 报格式错误
+	const biome = join(app, "node_modules/.bin", process.platform === "win32" ? "biome.cmd" : "biome");
+	if (existsSync(biome)) spawnSync(biome, ["format", "--write", ".cindy-template.json", "package.json"], { cwd: app });
 	console.log(color.ok(`    ✓ 已写入。到 ${id} 里运行 pnpm install && pnpm check，然后用 git diff 审阅`));
 }
 
