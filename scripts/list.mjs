@@ -13,6 +13,7 @@ if (!apps.length) {
 for (const id of apps) {
 	const ghost = readJson(join(env.APPS_DIR, id, "ghost.json"));
 	const metaPath = join(env.APPS_DIR, id, ".cindy-template.json");
-	const template = existsSync(metaPath) ? `模板 v${readJson(metaPath).templateVersion}` : "非模板";
+	const meta = existsSync(metaPath) ? readJson(metaPath) : null;
+	const template = meta ? `模板 v${meta.templateVersion}${meta.kind === "manual" ? " · 手册" : ""}` : "非模板";
 	console.log(`${id.padEnd(28)} ${String(ghost.version).padEnd(8)} ${ghost.name}  ${color.dim(`${template}${ghost.node ? " · node" : ""}`)}`);
 }

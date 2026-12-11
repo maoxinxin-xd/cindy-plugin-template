@@ -1,0 +1,8 @@
+{
+	"kind": "manual",
+	"templateVersion": "__TEMPLATE_VERSION__",
+	"createdAt": "__CREATED_AT__",
+	"managed": ["scripts/**", ".gitignore", "CLAUDE.md"],
+	"managedBlocks": ["AGENTS.md"],
+	"managedPackageFields": ["scripts", "engines"]
+}

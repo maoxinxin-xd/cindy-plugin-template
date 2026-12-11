@@ -6,11 +6,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
  * - main.js 是自包含脚本：没有 import / require，没有 Node API；
  * - node/worker.cjs 只 require Node 内置模块（第三方依赖必须打进单文件）；
  * - 界面零外链：HTML/CSS/JS 里没有 http(s) 资源、没有内联 <script>；
+ * - 随包手册（manual）符合宿主校验：只有 .md、≤64KB、引用不悬空；
  * - 包里没有 node_modules、source map、.env。
  */
 import { builtinModules } from "node:module";
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkManual } from "./lib/manual.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkgDir = resolve(root, process.argv[2] ?? "dist/package");
@@ -84,6 +86,11 @@ for (const file of files.filter(
 	if (extname(file) === ".html" && /<script(?![^>]*\bsrc=)[^>]*>\s*\S/i.test(code))
 		fail(`${rel(file)} 有内联 <script>：宿主 CSP 会拦截`);
 }
+
+// 6. 随包手册
+const manualResult = checkManual(pkgDir, ghost);
+for (const problem of manualResult.problems) fail(problem);
+for (const warning of manualResult.warnings) console.warn(`! ${warning}`);
 
 if (problems.length) {
 	console.error(`✗ 安装包体检未通过（${problems.length}）：`);

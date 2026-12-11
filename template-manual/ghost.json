@@ -1,0 +1,24 @@
+{
+	"$schema": "https://raw.githubusercontent.com/makecindy/cindy/main/packages/plugin-protocol/author/v3.8.0/ghost.schema.json",
+	"schemaVersion": 3,
+	"id": "__PLUGIN_ID__",
+	"name": "__PLUGIN_NAME__",
+	"description": "__PLUGIN_DESCRIPTION__",
+	"whenToUse": "需要查阅__PLUGIN_NAME__里的做法、流程或注意事项时，先读我的手册",
+	"version": "0.1.0",
+	"minCindyVersion": "__MIN_CINDY_VERSION__",
+	"entry": "main.js",
+	"locales": {
+		"en": "locales/en.json",
+		"zh-CN": "locales/zh-CN.json"
+	},
+	"manual": {
+		"items": [
+			{
+				"dir": "manual/getting-started",
+				"name": "getting-started",
+				"description": "入门：这个插件的手册讲什么、按什么顺序读"
+			}
+		]
+	}
+}

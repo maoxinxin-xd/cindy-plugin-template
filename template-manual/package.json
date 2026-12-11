@@ -1,0 +1,15 @@
+{
+	"name": "__PLUGIN_ID__",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "__PLUGIN_DESCRIPTION__",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"check": "node scripts/check-manual.mjs",
+		"build": "node scripts/build.mjs",
+		"bump": "node scripts/bump.mjs"
+	}
+}

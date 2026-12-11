@@ -10,15 +10,20 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { color, loadEnv, parseArgs, readJson, ROOT, TEMPLATE_DIR } from "./lib/env.mjs";
+import { color, loadEnv, MANUAL_TEMPLATE_DIR, parseArgs, readJson, ROOT, TEMPLATE_DIR } from "./lib/env.mjs";
 import { extractBlock, managedFiles, read } from "./lib/managed.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const env = loadEnv();
 const write = Boolean(args.write);
-const templateManifest = readJson(join(TEMPLATE_DIR, ".cindy-template.json"));
 const templateVersion = readJson(join(ROOT, "package.json")).version;
-const templatePkg = readJson(join(TEMPLATE_DIR, "package.json"));
+/** 按插件的 kind 选模板：默认 app（template/），manual 用 template-manual/。 */
+const sources = {};
+const sourceFor = (kind) => {
+	const dir = kind === "manual" ? MANUAL_TEMPLATE_DIR : TEMPLATE_DIR;
+	sources[kind] ??= { dir, manifest: readJson(join(dir, ".cindy-template.json")), pkg: readJson(join(dir, "package.json")) };
+	return sources[kind];
+};
 
 const ids = args._.length
 	? args._
@@ -38,17 +43,19 @@ for (const id of ids) {
 		failed = true;
 		continue;
 	}
+	const kind = readJson(join(app, ".cindy-template.json")).kind ?? "app";
+	const { dir: TEMPLATE_DIR_OF_APP, manifest: templateManifest, pkg: templatePkg } = sourceFor(kind);
 	const changes = [];
 
-	for (const file of managedFiles(TEMPLATE_DIR, templateManifest)) {
-		const next = read(join(TEMPLATE_DIR, file));
+	for (const file of managedFiles(TEMPLATE_DIR_OF_APP, templateManifest)) {
+		const next = read(join(TEMPLATE_DIR_OF_APP, file));
 		const path = join(app, file);
 		const current = existsSync(path) ? read(path) : null;
 		if (current !== next) changes.push({ file, kind: current === null ? "新增" : "更新", apply: () => writeText(path, next) });
 	}
 
 	for (const file of templateManifest.managedBlocks ?? []) {
-		const block = extractBlock(read(join(TEMPLATE_DIR, file)));
+		const block = extractBlock(read(join(TEMPLATE_DIR_OF_APP, file)));
 		const path = join(app, file);
 		const text = existsSync(path) ? read(path) : "";
 		const current = extractBlock(text);

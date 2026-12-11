@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * [kit · 由模板仓同步] 生成可交给 Cindy Forge 的独立安装目录 dist/package：
- *   ghost.json + main.js (+ node/worker.cjs) + webview/ + locales/ + assets/
+ *   ghost.json + main.js (+ node/worker.cjs) + webview/ + locales/ + assets/ (+ manual/)
  * 之后用 ghost_forge_pack / ghost_forge_install 指向 dist/package。
  */
 import { execFileSync } from "node:child_process";
@@ -30,7 +30,7 @@ run("vite", ["build", "--logLevel", "warn"]);
 console.log("▸ 后台（tsdown）");
 run("tsdown", ["--log-level", "warn"]);
 
-for (const entry of ["ghost.json", "locales", "assets", "skills"]) {
+for (const entry of ["ghost.json", "locales", "assets", "manual", "skills"]) {
 	const from = resolve(root, entry);
 	if (existsSync(from)) cpSync(from, resolve(out, entry), { recursive: true });
 }

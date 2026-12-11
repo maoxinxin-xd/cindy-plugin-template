@@ -9,6 +9,7 @@ cp .env.example .env        # 按本机修改（Cindy 源码路径、宿主版�
 pnpm check                  # 环境体检
 pnpm new my-plugin --name 我的插件            # 生成 apps/my-plugin（独立 git 仓库，已装好依赖）
 pnpm new my-tool --name 本机工具 --node       # 带随包 Node worker（本机能力）
+pnpm new my-guide --name 我的手册 --manual    # 只含随包手册：无界面、无工具、无 Node、无依赖
 ```
 
 然后：
@@ -48,6 +49,7 @@ cindy-plugin-template/
 │   ├── src/dev          [托管] 浏览器联调的模拟宿主
 │   ├── scripts/         [托管] build / check-bundle / check-design / bump
 │   └── docs/            [托管] architecture.md、design.md（UI 规范）
+├── template-manual/     只含手册的模板（零依赖，pnpm new --manual 使用）
 ├── apps/                生成的插件（每个都是独立仓库，本仓库不跟踪）
 ├── scripts/             new / sync / apps / check / cindy:source / verify
 ├── docs/                工作流、Cindy 源码对照、三个插件的经验
@@ -59,12 +61,12 @@ cindy-plugin-template/
 
 | 命令 | 作用 |
 |---|---|
-| `pnpm new <id> [--name 中文名] [--name-en ...] [--desc ...] [--command ...] [--node] [--gh] [--no-install] [--no-git]` | 生成插件到 `apps/<id>` |
+| `pnpm new <id> [--name 中文名] [--name-en ...] [--desc ...] [--command ...] [--node \| --manual] [--gh] [--no-install] [--no-git]` | 生成插件到 `apps/<id>`；`--manual` 生成只含手册的插件 |
 | `pnpm apps` | 列出插件、版本、模板版本 |
 | `pnpm sync [id...] [--write]` | 把模板的托管部分（kit、dev、scripts、docs、UI 组件、配置、AGENTS.md 托管段、依赖版本）同步进已有插件；默认只预览 |
 | `pnpm check` | 环境体检：Node / pnpm / git、`.env`、Cindy 源码与插件源码路径、各插件模板版本 |
 | `pnpm cindy:source [status\|fetch\|paths\|show <path>] [--ref <tag>]` | 查看 / 更新 Cindy 源码；按宿主版本 tag 读取文件（只用 `git show`，不切分支） |
-| `pnpm verify` | 改模板后自检：临时生成普通版与 Node 版插件，跑 install → check → build → 冒烟 |
+| `pnpm verify` | 改模板后自检：临时生成普通版、Node 版和手册版插件，跑 check → build → 冒烟；并确认手册体检会拒绝脚本、超大文件和悬空引用 |
 
 ## 文档
 
@@ -77,9 +79,13 @@ cindy-plugin-template/
 - [docs/cindy-host-reference.md](docs/cindy-host-reference.md)：模板依赖的宿主接口与源码位置、核对方法
 - [docs/lessons.md](docs/lessons.md)：从 vibefft-cindy / ai-account-manager / sky-canvas 提炼的经验
 
+## 只含手册的插件
+
+插件可以只带一份随包手册（`manual/<单元>/MANUAL.md`），由 Agent 用 `ghost_manual` 按需读取。宿主强制：最多 8 个单元、只能放 `.md`（不能放脚本）、单文件 ≤64KB、单元描述 ≤300 字符；仍然必须有 `entry`（占位 `main.js`），没有工具时不能声明 `command`。`pnpm check` 与 `pnpm build` 会检查这些规则；带工具的普通插件也通过 `check-bundle` 获得同样的手册体检。
+
 ## 维护模板
 
-1. 改 `template/`。
+1. 改 `template/`（或 `template-manual/`）。两边的 `scripts/lib/manual.mjs` 必须一致，`pnpm verify` 会检查。
 2. `pnpm verify` 通过。
 3. 升 `package.json` 的 `version`（插件的 `.cindy-template.json` 会记录它）。
 4. 提交；各插件里 `pnpm sync <id> --write` 拿到更新。
