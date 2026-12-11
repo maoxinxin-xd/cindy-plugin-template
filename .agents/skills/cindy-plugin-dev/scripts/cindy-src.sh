@@ -43,10 +43,12 @@ case "$cmd" in
 		pattern="$1"; shift
 		note_ref
 		if [ $# -gt 0 ]; then
-			G grep -n -E "$pattern" "$SRC_REF" -- "$@" | sed "s#^$SRC_REF:##" | cut -c1-240 || true
+			G grep -n -E "$pattern" "$SRC_REF" -- "$@" | sed "s#^$SRC_REF:##" | trunc 240 || true
 		else
+			# 默认只搜宿主实现；手册用 cindy-manual.sh search
+			dim "（只搜宿主实现：不含手册、设计文档和测试；要搜测试就显式给路径，搜手册用 cindy-manual.sh search）"
 			# shellcheck disable=SC2046
-			G grep -n -E "$pattern" "$SRC_REF" -- $(plugin_paths) | sed "s#^$SRC_REF:##" | cut -c1-240 || true
+			G grep -n -E "$pattern" "$SRC_REF" -- $(plugin_paths | grep -v -e "^$DOCS_PATH" -e '^docs/') ':(exclude,glob)**/__tests__/**' ':(exclude,glob)**/*.test.ts' | sed "s#^$SRC_REF:##" | trunc 240 || true
 		fi ;;
 	ls)
 		note_ref; G ls-tree --name-only "$SRC_REF" "${1:-.}/" | sed "s#^${1:-.}/##" ;;
@@ -65,6 +67,6 @@ case "$cmd" in
 		plugin_paths | while read -r p; do
 			if G cat-file -e "$SRC_REF:$p" 2>/dev/null; then ok "$p"; else warn "缺失 $p"; fi
 		done ;;
-	-h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+	-h | --help) show_help ;;
 	*) die "未知子命令 $cmd（--help 查看用法）" ;;
 esac

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 交付前的质量闸门：在插件目录里依次跑 宿主兼容 → pnpm check → pnpm build → 产物摘要。
+# 交付前的质量闸门：宿主兼容（含宿主 validateGhostManifest）→ pnpm check → pnpm build → 产物冒烟 → 产物摘要。
 #
 # 用法：plugin-gate.sh [插件目录] [--skip-compat] [--summary]
 #   --summary      只打印 dist/package 摘要（已构建过时用）
@@ -13,7 +13,7 @@ for arg in "$@"; do
 	case "$arg" in
 		--skip-compat) skip_compat=1 ;;
 		--summary) summary_only=1 ;;
-		-h | --help) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		-h | --help) show_help; exit 0 ;;
 		*) dir="$arg" ;;
 	esac
 done
@@ -33,18 +33,24 @@ run() {
 	fi
 }
 
+has_node=$(node -e 'process.stdout.write(require(process.argv[1]).node ? "1" : "")' "$dir/ghost.json" 2>/dev/null || true)
+
 if [ "$summary_only" = 0 ]; then
 	[ -d "$dir/node_modules" ] || run "pnpm install" pnpm --dir "$dir" install
 	if [ "$skip_compat" = 0 ]; then
 		if [ -n "$CINDY_SRC" ] && git -C "$CINDY_SRC" rev-parse --git-dir >/dev/null 2>&1; then
-			run "宿主兼容（host-compat）" "$SKILL_SCRIPTS/host-compat.sh" "$dir"
+			run "宿主兼容（host-compat --full，宿主自己的清单校验）" "$SKILL_SCRIPTS/host-compat.sh" "$dir" --full
 		else
 			warn "没有 Cindy 源码，跳过宿主兼容检查（cindy-setup.sh --clone 后可用）"
 		fi
 	fi
 	run "pnpm check（类型 / lint / 设计规范 / 测试）" pnpm --dir "$dir" check
 	run "pnpm build（打包 + 安装包体检）" pnpm --dir "$dir" build
-	run "构建产物冒烟测试" pnpm --dir "$dir" test
+	if [ -f "$dir/scripts/smoke.mjs" ]; then
+		run "构建产物冒烟（main.js 与工具注册${has_node:+、Node worker}）" pnpm --dir "$dir" smoke
+	else
+		warn "跳过构建产物冒烟：插件没有 scripts/smoke.mjs（模板 < 1.1.0），在模板仓运行 pnpm sync <id> --write 获取"
+	fi
 fi
 
 pkg="$dir/dist/package"

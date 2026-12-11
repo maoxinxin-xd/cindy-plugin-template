@@ -10,6 +10,7 @@
 		"src/webview/lib/motion.ts",
 		"src/webview/lib/cn.ts",
 		"src/webview/lib/host.ts",
+		"src/webview/lib/mount.tsx",
 		"scripts/**",
 		"docs/**",
 		"vite.config.ts",

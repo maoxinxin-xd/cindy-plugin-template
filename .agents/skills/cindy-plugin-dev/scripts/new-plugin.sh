@@ -7,7 +7,7 @@ set -eo pipefail
 # shellcheck source=_lib.sh
 . "$(dirname "$0")/_lib.sh"
 
-[ -n "${1:-}" ] && [ "${1#-}" = "$1" ] || { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[ -n "${1:-}" ] && [ "${1#-}" = "$1" ] || { show_help; exit 1; }
 command -v node >/dev/null || die "需要 Node 22+"
 command -v pnpm >/dev/null || die "需要 pnpm（corepack enable）"
 

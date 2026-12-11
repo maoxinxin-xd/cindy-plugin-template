@@ -64,7 +64,7 @@ src/
   contract/       三端共享：状态 Schema、界面契约、Node 契约、工具入参（纯 TS + Zod，无运行时依赖）
   host/           main.js：装配（host.ts）、业务状态机（jobs.ts）、可释放启动（main.ts）、入口（entry.ts）
   node/           Node worker 业务（worker.ts）与入口（entry.ts）——拥有本机全部权限
-  webview/        界面：App、features/*、components/ui/*（统一组件）、lib/*（连接、i18n、动效）、styles/*
+  webview/        界面：App、features/*、components/ui/*（统一组件）、lib/*（mount 页面入口、连接、i18n、动效）、styles/*
   kit/            [模板同步] 通道、中继、投影、状态仓、工具分发、Node 链路
   dev/            [模板同步] 浏览器联调用的模拟宿主（不进安装包）
   *.test.ts       全链路、清单一致性、构建产物冒烟

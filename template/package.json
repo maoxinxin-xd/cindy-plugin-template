@@ -10,10 +10,11 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "node scripts/build.mjs",
+		"smoke": "node scripts/smoke.mjs",
 		"check": "tsc --noEmit && biome check . && node scripts/check-design.mjs && vitest run",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"test:update-manifest": "UPDATE_MANIFEST=1 vitest run src/manifest.test.ts && biome format --write ghost.json",
+		"test:update-manifest": "UPDATE_MANIFEST=1 vitest run src/manifest.test.ts -t 工具清单 && biome format --write ghost.json",
 		"lint": "biome check .",
 		"format": "biome check --write .",
 		"bump": "node scripts/bump.mjs"

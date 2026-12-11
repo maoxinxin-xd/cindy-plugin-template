@@ -92,3 +92,9 @@ take_ref_arg() {
 }
 
 note_ref() { [ -n "${SRC_REF_NOTE:-}" ] && dim "（$SRC_REF_NOTE）" >&2; return 0; }
+
+# 打印调用脚本开头的注释块（第 2 行起，到第一行非注释为止）作为帮助。
+show_help() { awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"; }
+
+# 按字符（不是字节）截断长行，避免中文被截成乱码。
+trunc() { perl -CSD -ne 'chomp; print length($_) > '"$1"' ? substr($_, 0, '"$1"') . "\x{2026}\n" : "$_\n"'; }

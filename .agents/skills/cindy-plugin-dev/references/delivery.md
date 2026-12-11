@@ -6,9 +6,11 @@
 .agents/skills/cindy-plugin-dev/scripts/plugin-gate.sh apps/<id>
 ```
 
-依次：宿主兼容（`host-compat.sh`）→ `pnpm check` → `pnpm build`（含安装包体检）→ 产物冒烟 → 打印 `dist/package` 摘要与绝对路径。任何一步失败就停在那里修，不要跳过。
+依次：宿主兼容（`host-compat.sh --full`：作者 schema 字段、minCindyVersion，再用该版本宿主自己的 `validateGhostManifest` 校验整份 ghost.json）→ `pnpm check` → `pnpm build`（含安装包体检）→ `pnpm smoke`（产物冒烟）→ 打印 `dist/package` 摘要与绝对路径。任何一步失败就停在那里修，不要跳过。
 
-`pnpm check` 覆盖：tsc、Biome（导入防火墙）、`check-design`（UI 规范）、Vitest（全链路回环、清单一致性、产物冒烟）。
+`pnpm check` 覆盖源码：tsc、Biome（导入防火墙）、`check-design`（UI 规范）、Vitest（全链路回环、清单一致性）。
+
+`pnpm smoke` 覆盖构建产物（必须在 build 之后）：用假宿主加载 `dist/package/main.js`，确认启动不依赖 Node 全局、ghost.json 里的每个工具都已注册并交卷、页面 html 都在包里、能干净停止；声明了 `node` 时再跑 `worker.cjs` 的 stdio 冒烟。
 
 ## 2. 浏览器验收（每次改界面）
 
@@ -57,4 +59,4 @@ plugin-gate.sh .                 # 再过一遍闸门
 ## 6. 模板升级与 Cindy 升级
 
 - 模板有更新：在模板仓 `pnpm sync`（预览）→ `pnpm sync <id> --write`，回插件仓 `pnpm install && pnpm check`，`git diff` 审阅。
-- Cindy 升级：`cindy-setup.sh --fetch --detect-host` → `cindy-src.sh changed`（看插件相关源码改了什么）→ `host-compat.sh` → `plugin-gate.sh`。
+- Cindy 升级：`cindy-setup.sh --fetch --detect-host` → `cindy-src.sh changed`（看插件相关源码改了什么）→ `host-compat.sh --full` → `plugin-gate.sh`。

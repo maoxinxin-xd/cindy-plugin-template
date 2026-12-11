@@ -161,6 +161,12 @@
 	.tabular {
 		font-variant-numeric: tabular-nums;
 	}
+	/* mountPage(…, { fit: true })：设置页等由宿主按内容定高的页面 */
+	html[data-fit],
+	html[data-fit] body,
+	html[data-fit] #root {
+		height: auto;
+	}
 }
 
 /* 系统"减少动态效果"时全部瞬时完成；必须压过组件内联动画，所以用 !important。 */

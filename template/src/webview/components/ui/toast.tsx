@@ -19,7 +19,7 @@ interface ToastItem {
 	tone: Tone;
 	message: string;
 	action?: { label: string; run: () => void };
-	closeLabel: string;
+	closeLabel?: string;
 }
 
 const useToastStore = create<{ current: ToastItem | null }>(() => ({ current: null }));
@@ -29,9 +29,12 @@ type ToastOptions = { action?: ToastItem["action"]; closeLabel?: string };
 
 function show(tone: Tone, message: string, options: ToastOptions = {}) {
 	useToastStore.setState({
-		current: { id: ++seq, tone, message, action: options.action, closeLabel: options.closeLabel ?? "Close" },
+		current: { id: ++seq, tone, message, action: options.action, closeLabel: options.closeLabel },
 	});
 }
+
+/** 未传 closeLabel 时按页面语言（reloadLocale 会设置 html lang）给读屏文字。 */
+const defaultCloseLabel = () => (document.documentElement.lang.startsWith("zh") ? "关闭" : "Close");
 
 export const toast = {
 	info: (message: string, options?: ToastOptions) => show("info", message, options),
@@ -82,7 +85,12 @@ export function ToastHost() {
 							</Button>
 						) : null}
 						{current.tone === "error" ? (
-							<Button size="icon-sm" variant="ghost" aria-label={current.closeLabel} onClick={toast.dismiss}>
+							<Button
+								size="icon-sm"
+								variant="ghost"
+								aria-label={current.closeLabel ?? defaultCloseLabel()}
+								onClick={toast.dismiss}
+							>
 								<X aria-hidden />
 							</Button>
 						) : null}

@@ -1,21 +1,32 @@
 #!/usr/bin/env bash
 # 用宿主版本的 Cindy 源码检查插件 ghost.json 的兼容性（只读）。
 #
-# 用法：host-compat.sh [插件目录] [--ref <tag>]
+# 用法：host-compat.sh [插件目录] [--full] [--ref <tag>]
 #   - 顶层字段是否都在该版本的作者 schema（packages/plugin-protocol/author/v*/ghost.schema.json）里
 #   - $schema 指向的作者 schema 版本是否存在、是否为最新
 #   - minCindyVersion 是否 ≤ 宿主版本（否则装不上）
 #   - node.protocol / node.lifecycle 是否在该版本允许的枚举里
 #   - schemaVersion 是否为 3、id 是否符合 GHOST_ID_RE
-# 字段级的完整校验以 Forge 为准：装之前让 Agent 调 ghost_forge_pack（只打包不安装）。
+#   --full：再用该版本宿主自己的 validateGhostManifest 做字段级完整校验
+#           （从源码导出 packages/plugin-protocol/src，用插件的 vitest 运行，需要已 pnpm install）。
+# 最终仍以 Forge 为准：交付前让 Agent 调 ghost_forge_pack（只打包不安装）。
 set -eo pipefail
 # shellcheck source=_lib.sh
 . "$(dirname "$0")/_lib.sh"
 
 take_ref_arg "$@"
 set -- "${ARGS[@]+"${ARGS[@]}"}"
-dir="${1:-$PWD}"
+full=0; rest=()
+for arg in "$@"; do
+	case "$arg" in
+		--full) full=1 ;;
+		-h | --help) show_help; exit 0 ;;
+		*) rest+=("$arg") ;;
+	esac
+done
+dir="${rest[0]:-$PWD}"
 [ -f "$dir/ghost.json" ] || die "$dir 里没有 ghost.json"
+dir="$(cd "$dir" && pwd)"
 require_src
 resolve_ref "$REF_ARG"
 G() { git -C "$CINDY_SRC" "$@"; }
@@ -73,6 +84,40 @@ if (ghost.node) {
 }
 if (ghost.command && !(ghost.tools ?? []).length) fail("声明了 command 但没有 tools");
 if (ghost.locales && !ghost.locales.en) fail("声明 locales 时必须包含 en");
-console.log(bad ? `\x1b[31m${bad} 项不兼容\x1b[0m` : `\x1b[32m兼容检查通过\x1b[0m${warnings ? `（${warnings} 条提醒）` : ""}；完整校验请用 ghost_forge_pack`);
+console.log(bad ? `\x1b[31m${bad} 项不兼容\x1b[0m` : `\x1b[32m兼容检查通过\x1b[0m${warnings ? `（${warnings} 条提醒）` : ""}`);
 process.exit(bad ? 1 : 0);
 NODE
+
+[ "$full" = 1 ] || { dim "字段级完整校验：host-compat.sh --full（或交付前 ghost_forge_pack）"; exit 0; }
+
+vitest="$dir/node_modules/.bin/vitest"
+[ -x "$vitest" ] || die "--full 需要插件已安装依赖（pnpm --dir $dir install）"
+sha="$(G rev-parse --short "$SRC_REF^{commit}")"
+cache="$dir/node_modules/.cache/cindy-protocol/$sha"
+if [ ! -f "$cache/packages/plugin-protocol/src/manifest.ts" ]; then
+	mkdir -p "$cache"
+	G archive "$SRC_REF" packages/plugin-protocol/src | tar -x -C "$cache"
+fi
+cat > "$cache/vitest.config.mjs" <<'CFG'
+export default { test: { include: ["full-check.test.ts"], globals: true, reporters: ["dot"] } };
+CFG
+cat > "$cache/full-check.test.ts" <<'TS'
+import { readFileSync } from "node:fs";
+import { validateGhostManifest } from "./packages/plugin-protocol/src/manifest.ts";
+
+test("validateGhostManifest", () => {
+	const result = validateGhostManifest(JSON.parse(readFileSync(process.env.GHOST_JSON as string, "utf8"))) as {
+		ok: boolean;
+		reason?: string;
+	};
+	if (!result.ok) console.error(`\n✗ 宿主校验拒绝：${result.reason}\n`);
+	expect(result.ok).toBe(true);
+});
+TS
+if out="$(cd "$cache" && GHOST_JSON="$dir/ghost.json" NO_COLOR=1 "$vitest" run --config vitest.config.mjs 2>&1)"; then
+	ok "宿主 validateGhostManifest（$SRC_REF）通过"
+else
+	reason="$(printf '%s\n' "$out" | grep -m1 "宿主校验拒绝" || true)"
+	if [ -n "$reason" ]; then printf '%s\n' "$reason"; else printf '%s\n' "$out" | tail -15; fi
+	die "宿主 validateGhostManifest（$SRC_REF）未通过"
+fi

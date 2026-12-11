@@ -53,7 +53,7 @@ while [ $# -gt 0 ]; do
 		--min-version)
 			[ -n "${2:-}" ] || die "--min-version 需要版本号"
 			env_set MIN_CINDY_VERSION "${2#v}"; changed=1; ok "MIN_CINDY_VERSION=${2#v}"; shift 2 ;;
-		-h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		-h | --help) show_help; exit 0 ;;
 		*) die "未知参数 $1（--help 查看用法）" ;;
 	esac
 done

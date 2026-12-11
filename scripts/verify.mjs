@@ -37,7 +37,7 @@ for (const { id, flags } of variants) {
 		step("pnpm new", process.execPath, [join(ROOT, "scripts/new.mjs"), id, "--name", "自检插件", "--no-git", ...flags], ROOT) &&
 		step("pnpm check", "pnpm", ["check"], app) &&
 		step("pnpm build", "pnpm", ["build"], app) &&
-		step("构建产物冒烟", "pnpm", ["test"], app);
+		step("构建产物冒烟", "pnpm", ["smoke"], app);
 	if (!ok) break;
 }
 

@@ -40,7 +40,7 @@ main.js（浏览器沙箱，`src/host`）持有**唯一权威状态**；页面�
    ```
 4. **实现**：按 [references/recipes.md](references/recipes.md) 的配方改 `contract → host → (node) → webview → 测试`。UI 遵守插件仓 `docs/design.md`（灰阶语义色、无多余文字、结构从首帧不变、提示只用 `toast`/`confirm`、motion 轻快不放大）。
 5. **联调**：`pnpm dev`，浏览器 `?theme=dark` / `?locale=en`，控制台 `await cindyDev.tool('<工具>', {...})` 模拟 Agent。
-6. **闸门**：`scripts/plugin-gate.sh apps/<id>`（宿主兼容 → check → build → 冒烟 → 产物摘要）。
+6. **闸门**：`scripts/plugin-gate.sh apps/<id>`（宿主兼容含宿主自己的清单校验 → check → build → 产物冒烟 → 摘要）。
 7. **交付**：按 [references/delivery.md](references/delivery.md)。`ghost_forge_pack` 只打包；`ghost_forge_install`、发布到组织/市场、`git push` 都只在用户明确要求时做。如实汇报验证过与没验证的部分。
 
 出问题先查 [references/troubleshooting.md](references/troubleshooting.md)。
@@ -64,7 +64,7 @@ main.js（浏览器沙箱，`src/host`）持有**唯一权威状态**；页面�
 | `cindy-manual.sh` | 读官方插件手册：`list` `toc` `read` `section` `search` `examples` |
 | `cindy-examples.sh` | 查官方插件的真实写法：`list` `field` `grep` `show` |
 | `new-plugin.sh` | 体检后调用 `pnpm new` |
-| `host-compat.sh` | 插件 ghost.json 对宿主版本的兼容检查（字段、schema、minCindyVersion、node 枚举） |
+| `host-compat.sh` | ghost.json 对宿主版本的兼容检查（字段、schema、minCindyVersion、node 枚举）；`--full` 再跑宿主自己的 `validateGhostManifest` |
 | `plugin-gate.sh` | 交付前闸门并打印 Forge 源目录 |
 
 所有脚本支持 `--help`；读源码类脚本支持 `--ref <tag|commit>` 覆盖宿主版本。

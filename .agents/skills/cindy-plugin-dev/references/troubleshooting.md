@@ -17,6 +17,11 @@
 | `check-design` 报错 | 按提示换语义类 / `toast` / `confirm` / motion token；确需例外在该行写 `// design-allow: <规则> <原因>` |
 | Vite 提示 `configLoader: 'native'` 不支持 | 配置里 import 本地 TS 文件要写 `.ts` 扩展名（tsconfig 已开 `allowImportingTsExtensions`） |
 
+| `pnpm smoke`：某工具"没有注册" | ghost.json 的 `tools` 和 `host.ts` 的工具列表不一致；跑 `pnpm test:update-manifest` |
+| `pnpm smoke`：接受了未声明的参数 | 工具入参不是严格对象；用 `z.strictObject` / `.strict()` |
+| `pnpm smoke`：启动抛错 `xxx is not defined` | 后台用了 Node 专有全局（`process`、`Buffer`、`require`）；main.js 是浏览器沙箱，本机能力放 Node worker |
+| `host-compat --full`：宿主校验拒绝 | 原因就是宿主装插件时会报的错；按提示改 ghost.json，必要时 `cindy-manual.sh search '<字段>'` |
+
 ## 运行时（dev 与 Cindy 通用）
 
 | 现象 | 原因 / 处理 |

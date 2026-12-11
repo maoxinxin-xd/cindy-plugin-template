@@ -39,11 +39,11 @@ case "$cmd" in
 		if command -v rg >/dev/null; then
 			rg -n --max-columns 220 -g '!node_modules' -g '!dist' -g '!*.min.js' -g '!*.cindy' -e "$1" "$target" | sed "s#^$root/##" | head -200
 		else
-			grep -rnE --exclude-dir=node_modules --exclude-dir=dist --exclude='*.cindy' "$1" "$target" | sed "s#^$root/##" | cut -c1-220 | head -200
+			grep -rnE --exclude-dir=node_modules --exclude-dir=dist --exclude='*.cindy' "$1" "$target" | sed "s#^$root/##" | trunc 220 | head -200
 		fi ;;
 	show)
 		[ -n "${1:-}" ] || die "用法：cindy-examples.sh show <插件> [文件]"
 		cat "$root/$1/${2:-ghost.json}" ;;
-	-h | --help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+	-h | --help) show_help ;;
 	*) die "未知子命令 $cmd（--help 查看用法）" ;;
 esac

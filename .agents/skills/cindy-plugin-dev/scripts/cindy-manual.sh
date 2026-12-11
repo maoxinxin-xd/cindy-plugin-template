@@ -47,7 +47,7 @@ case "$cmd" in
 	list)
 		note_ref
 		G ls-tree --name-only "$SRC_REF" "$REFS/" | grep '\.md$' | while read -r f; do
-			title="$(G show "$SRC_REF:$f" | grep -m1 -E '^#{1,2} ' | sed -E 's/^#+ //' | cut -c1-60)"
+			title="$(G show "$SRC_REF:$f" | grep -m1 -E '^#{1,2} ' | sed -E 's/^#+ //' | trunc 60)"
 			printf '%-34s %6s  %s\n' "$(basename "$f" .md)" "$(G cat-file -s "$SRC_REF:$f")" "$title"
 		done ;;
 	read)
@@ -78,9 +78,9 @@ case "$cmd" in
 		fi ;;
 	search)
 		[ -n "${1:-}" ] || die "用法：cindy-manual.sh search <正则>"
-		note_ref; G grep -n -i -E "$1" "$SRC_REF" -- "$DOCS_PATH" | sed "s#^$SRC_REF:$DOCS_PATH/##" | cut -c1-220 || true ;;
+		note_ref; G grep -n -i -E "$1" "$SRC_REF" -- "$DOCS_PATH" | sed "s#^$SRC_REF:$DOCS_PATH/##" | trunc 220 || true ;;
 	examples)
 		note_ref; G ls-tree -r --name-only "$SRC_REF" "$REFS/examples/" | sed "s#^$REFS/##" ;;
-	-h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+	-h | --help) show_help ;;
 	*) die "未知子命令 $cmd（--help 查看用法）" ;;
 esac

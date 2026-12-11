@@ -23,10 +23,13 @@
 2. `contract/ui.ts`：保留 `state.snapshot`（投影必需）和需要的 `system.info`，其余换成自己的命令。
 3. `contract/tools.ts` + `host/host.ts` 的 `tools`：换成自己的工具（不需要就返回空数组，同时删掉 ghost.json 的 `tools` 与 `command`——有 `command` 必须有 `tools`）。
 4. `host/jobs.ts` → 自己的业务模块（保持 `createXxx(store, opts)` + `dispose()` 形状）。
-5. `webview/features/jobs/*` → 自己的视图；`webview/App.tsx` 换挂载的视图。
-6. `webview/lib/i18n.ts` 两张表、`locales/*.json`、ghost.json 的 `description`/`whenToUse`/`mainView`。
+5. `webview/features/jobs/*` → 自己的视图；`webview/App.tsx` 换挂载的视图（Toast、Confirm、连接由 `mountPage` 的外壳提供，App 里不用再包）。
+6. `webview/lib/i18n.ts` 两张表、`locales/*.json`、ghost.json 的 `description`/`whenToUse`/`mainView`（`whenToUse` 的默认文案说的是"任务"，一定要改成自己的场景）。
 7. 删除或改写 `src/host/jobs.test.ts`、`src/integration.test.ts` 里的示例用例。
-8. `pnpm test:update-manifest && pnpm check`。
+8. 插件 `README.md` 里的 `run_job` 示例换成自己的工具。
+9. 模板默认声明了 `"confirm": true`：工具里不需要系统确认框时，同时删掉 ghost.json 的 `confirm` 和 `src/host/main.ts` 里注入的 `confirm`（不声明的能力不要留）。
+10. **不需要本机能力时保留 `src/node`、`contract/node.ts` 和 `system.info` 不动**：没声明 `node` 时它们不会进入安装包（`__CINDY_NODE__` 为 false），而 `src/node/stdio.test.ts` 是托管文件，删掉会让下次 `sync` 出问题。
+11. `pnpm test:update-manifest && pnpm check`。
 
 ## §1 新增一个界面命令
 
@@ -175,28 +178,28 @@ worker 主动推送：`createWorker(notify)` 里调用 `notify({ kind: "progress
 2. `src/webview/settings.tsx`：
 
    ```tsx
-   import "@fontsource-variable/inter";
-   import "./styles/app.css";
-   import { createRoot } from "react-dom/client";
    import { SettingsPage } from "./features/settings/SettingsPage";
-   import { reloadLocale } from "./lib/i18n";
+   import { mountPage } from "./lib/mount";
 
-   if (import.meta.env.DEV && location.protocol !== "cindy-ghost:") await import("../dev/boot");
-   await reloadLocale();
-   const root = document.getElementById("root");
-   if (!root) throw new Error("#root 不存在");
-   createRoot(root).render(<SettingsPage />);
+   await mountPage(<SettingsPage />, { fit: true });
    ```
 
-3. 页面组件和主视图一样：根组件调一次 `useHostConnection()`，用 `useHost((s) => s.snapshot?.state.settings)` 读，用 `rpc.settings.update(...)` 写。多个页面同时打开时看到的是同一份后台状态。
+   `mountPage` 统一做：开发时挂模拟宿主、按宿主语言加载文案、套上 `PageShell`（连接后台、Toast、Confirm、Tip、动效配置）。`fit: true` 让 html/body/#root 不再撑满 100%，给"宿主按内容定高"的设置页用；主视图、面板不加。
+3. 页面组件直接写内容：用 `useHost((s) => s.snapshot?.state.settings)` 读，用 `rpc.settings.update(...)` 写，用 `toast` 提示。多个页面同时打开时看到的是同一份后台状态。
 4. ghost.json 声明，`pnpm dev` 后访问 `/webview/settings.html` 联调：
 
    | 页面 | 声明 | 注意 |
    |---|---|---|
-   | 设置页 | `"settingsHtml": "webview/settings.html"`，可选 `"settingsHeight": 160–800` | 插件沉睡时不渲染；自适应高度时不要用 `100vh`/`h-screen` |
+   | 设置页 | `"settingsHtml": "webview/settings.html"`，可选 `"settingsHeight": 160–800` | 插件沉睡时不渲染；不写 `settingsHeight` 时按内容自适应，所以入口用 `fit: true`，组件里不要用 `100vh`/`h-screen` |
    | 面板 | `"panel": { "title", "html": "webview/panel.html", "position" }` | `tab` 型离开插件页即卸载；不要自画标题栏 |
    | 任务页签 | `"taskView": { "title", "html": "webview/task.html" }` | 由 main.js 调 `cindy.taskView({ sessionId })` 打开；页面从 `?session=` 得知所属任务，状态按 sessionId 分区 |
    | 主视图 | `"mainView"` 已有；`open`/`side`/`multiple` 见手册 | 开启壁纸时 body 透明，不透明内容放进带主题 token 的容器；`multiple:true` 前先确认状态同步 |
+
+**设置放哪里**：
+
+- 用户在插件里改、需要自定义界面（预览、联动、凭证输入）→ `settingsHtml` 设置页（本节）。
+- 还希望 Agent 能读改某项设置 → 再加 `agentSettings[]`，指向一对读/写工具（`cindy-manual.sh section manifest agentSettings`）。
+- 只是几个简单字段、想用宿主原生表单 → `mcpApps.host.settings[]`（较新宿主才有，先 `cindy-src.sh grep 'settings' packages/plugin-protocol/src/hostUi.ts` 确认执行宿主支持，再填 `minCindyVersion`）。
 
 页面里**不要直接写 `/kv`**（会和 main.js 的持久化互相覆盖），一律经 `rpc` 让 main.js 改。唯一例外是凭证，见 §8。手机端页面（`mobile`）走另一套桥（宿主不重发），需要时读 `cindy-manual.sh read mobile-pages` 再单独设计。
 
